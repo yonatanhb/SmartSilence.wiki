@@ -50,12 +50,39 @@
 | **Utils (TimeUtils, LocationUtils)** | פונקציות עזר לעבודה עם תאריכים, שעות, ומיקומים. |
 
 ---
-
 ## 📂 מבנה תיקיות בפרויקט
 
-/src /activities SplashActivity.java HomeActivity.java SettingsActivity.java RulesActivity.java AddEditRuleActivity.java /services TimeSchedulerService.java LocationMonitorService.java /database RuleDatabaseHelper.java RuleModel.java /utils NotificationHelper.java TimeUtils.java LocationUtils.java /constants Constants.java
-
-
+```
+/src
+│
+├── /activities
+│   │
+│   ├── SplashActivity.java
+│   ├── HomeActivity.java
+│   ├── SettingsActivity.java
+│   ├── RulesActivity.java
+│   └── AddEditRuleActivity.java
+│
+├── /services
+│   │
+│   ├── TimeSchedulerService.java
+│   └── LocationMonitorService.java
+│
+├── /database
+│   │
+│   ├── RuleDatabaseHelper.java
+│   └── RuleModel.java
+│
+├── /utils
+│   │
+│   ├── NotificationHelper.java
+│   ├── TimeUtils.java
+│   └── LocationUtils.java
+│
+└── /constants
+    │
+    └── Constants.java
+```
 ---
 
 ## 🗂️ בסיס נתונים (Rule Model)
@@ -106,8 +133,6 @@ App start ➔ SplashActivity ➔ HomeActivity ➔ SettingsActivity ➔ RulesActi
 - ניהול קבועים בצורה מרוכזת דרך `Constants.java`.
 
 ---
-
-# 🙌 בהצלחה בצוות SmartSilence!
 
 </div>
 
