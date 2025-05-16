@@ -1,62 +1,127 @@
 <div dir="rtl">
+  <h1>📄 אפיון מערכת – SmartSilence</h1>
+  <hr/>
 
-# 📄 אפיון מערכת - SmartSilence
+  <h2>🛡️ מטרת האפליקציה</h2>
+  <p>פיתוח אפליקציה לאנדרואיד בשם <strong>SmartSilence</strong>, שמטרתה להעביר את הטלפון <strong>למצב שקט</strong> (או חזרה למצב רגיל) <strong>באופן אוטומטי</strong>, לפי חוקים שנקבעו מראש:</p>
+  <ul>
+    <li>לפי <strong>שעה</strong> (לדוגמה: כל יום בין 8:00 ל-15:00).</li>
+    <li>לפי <strong>מיקום גיאוגרפי</strong> (כניסה לרדיוס מוגדר, למשל בית ספר).</li>
+  </ul>
+  <p>האפליקציה תפעל ברקע באופן חסכוני במשאבים, ללא צורך בהתערבות יומיומית מהמשתמש.</p>
+  <hr/>
 
----
+  <h2>📱 מסכים באפליקציה</h2>
+  <table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+      <tr>
+        <th>מסך</th>
+        <th>תיאור</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>SplashActivity</strong></td>
+        <td>מסך פתיחה עם לוגו, מעבר אוטומטי ל-HomeActivity לאחר מספר שניות.</td>
+      </tr>
+      <tr>
+        <td><strong>HomeActivity</strong></td>
+        <td>הצגת מצב הצלצול הנוכחי (שקט/רגיל) + הצגת <strong>הכלל הבא לפי זמן</strong> שיפעל (כולל ימים מוצגים באמצעות WeekDaysView).</td>
+      </tr>
+      <tr>
+        <td><strong>SettingsActivity</strong></td>
+        <td>אפשרות הפעלה/כיבוי של חוקים אוטומטיים, ואפשרות הפעלה/כיבוי של קבלת Push Notifications.</td>
+      </tr>
+      <tr>
+        <td><strong>RulesActivity</strong></td>
+        <td>ניהול חוקים: צפייה, הוספה, עריכה ומחיקה של כללים קיימים (חוקי זמן וחוקי מיקום).</td>
+      </tr>
+      <tr>
+        <td><strong>AddEditRuleActivity</strong></td>
+        <td>
+          יצירת חוק חדש או עריכת חוק קיים:
+          <ul>
+            <li>בחירת סוג כלל (זמן/מיקום)</li>
+            <li>הגדרת שעות וימי שבוע באמצעות <strong>WeekDaysView</strong> (selectable)</li>
+            <li>הגדרת פרטי מיקום (שם, latitude, longitude, radius)</li>
+          </ul>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <hr/>
 
-## 🛡️ מטרת האפליקציה
+  <h2>⚙️ מבנה לוגי של חוקים</h2>
+  <ul>
+    <li><strong>חוק לפי זמן</strong>
+      <ul>
+        <li>מופעל אוטומטית לפי שעות וימי שבוע (bitmask).</li>
+        <li>מוצג ב-HomeActivity כחוק הבא המיועד לביצוע.</li>
+      </ul>
+    </li>
+    <li><strong>חוק לפי מיקום</strong>
+      <ul>
+        <li>מופעל בכניסה לאזור מוגדר (GPS, FusedLocationProviderClient).</li>
+        <li>פועל ברקע בלבד (לא מוצג במסך הראשי).</li>
+      </ul>
+    </li>
+  </ul>
+  <hr/>
 
-פיתוח אפליקציה לאנדרואיד בשם **SmartSilence**, שמטרתה להעביר את הטלפון **למצב שקט** (או חזרה למצב רגיל) **באופן אוטומטי**, לפי חוקים שנקבעים מראש:
-- לפי **שעה** (לדוגמה: כל יום בין 8:00 ל-15:00).
-- לפי **מיקום גיאוגרפי** (כניסה לרדיוס מוגדר, למשל בית ספר).
+  <h2>🛠️ רכיבי מערכת עיקריים</h2>
+  <table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+      <tr>
+        <th>רכיב</th>
+        <th>תיאור</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>TimeSchedulerService</strong></td>
+        <td>שירות רקע שבודק את הזמן ומפעיל חוקים מבוססי זמן.</td>
+      </tr>
+      <tr>
+        <td><strong>LocationMonitorService</strong></td>
+        <td>שירות רקע שמנטר מיקום ומפעיל חוקים מבוססי מיקום.</td>
+      </tr>
+      <tr>
+        <td><strong>NotificationHelper</strong></td>
+        <td>מחלקה לשליחת התראות כאשר מצב הצלצול משתנה.</td>
+      </tr>
+      <tr>
+        <td><strong>RuleDatabaseHelper</strong></td>
+        <td>SQLite OpenHelper (v2) שמנהל טבלת <code>rules</code> עם עמודה <code>daysMask</code> במקום <code>daysOfWeek</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>RuleModel</strong></td>
+        <td>מודל נתונים עם שדות: id, type, active, locationName, latitude, longitude, radius, timeStart, timeEnd, <strong>daysMask</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>TimeUtils</strong></td>
+        <td>עזרי תאריך/זמן, כולל המרות בין <code>daysMask</code> ל־<code>boolean[]</code> ול־מחרוזת עברית/אנגלית.</td>
+      </tr>
+      <tr>
+        <td><strong>WeekDaysView</strong></td>
+        <td>Custom Compound View להצגת ובחירת ימי שבוע (bitmask) – במצב read-only או selectable.</td>
+      </tr>
+      <tr>
+        <td><strong>Constants.java</strong></td>
+        <td>קבועים של האפליקציה (מפתחות, פורמטים, מזהים).</td>
+      </tr>
+      <tr>
+        <td><strong>LocationUtils, …</strong></td>
+        <td>פונקציות עזר נוספות (לדוגמה חישוב מרחק, בדיקת הרשאות).</td>
+      </tr>
+    </tbody>
+  </table>
+  <hr/>
 
-האפליקציה תפעל ברקע באופן חסכוני במשאבים, ללא צורך בהתערבות יומיומית מהמשתמש.
-
----
-
-## 📱 מסכים באפליקציה
-
-| מסך | תיאור |
-|:---|:---|
-| **SplashActivity** | מסך פתיחה עם לוגו, מעבר אוטומטי ל-HomeActivity לאחר מספר שניות. |
-| **HomeActivity** | הצגת מצב הצלצול הנוכחי (שקט/רגיל) + הצגת **הכלל הבא לפי זמן** שיפעל (כללי מיקום לא יוצגו כאן). |
-| **SettingsActivity** | אפשרות הפעלה/כיבוי של חוקים אוטומטיים, ואפשרות הפעלה/כיבוי של קבלת Push Notifications. |
-| **RulesActivity** | ניהול חוקים: צפייה, הוספה, עריכה ומחיקה של כללים קיימים (חוקי זמן וחוקי מיקום). |
-| **AddEditRuleActivity** | יצירת חוק חדש או עריכת חוק קיים (בחירת סוג: זמן/מיקום, הגדרת פרטים). |
-
----
-
-## ⚙️ מבנה לוגי של חוקים
-
-- **חוק לפי זמן**:
-  - מופעל אוטומטית לפי שעה ויום בשבוע.
-  - יוצג במסך הראשי כחוק הבא המיועד לביצוע.
-
-- **חוק לפי מיקום**:
-  - מופעל כאשר המשתמש נכנס לאזור מסוים לפי GPS.
-  - פועל ברקע בלבד (לא מוצג כחוק הבא במסך הראשי).
-
----
-
-## 🛠️ רכיבי מערכת עיקריים
-
-| רכיב | תיאור |
-|:---|:---|
-| **TimeSchedulerService** | שירות רקע שבודק את הזמן ומפעיל כללים מבוססי שעה. |
-| **LocationMonitorService** | שירות רקע שמנטר מיקום ומפעיל כללים מבוססי מיקום. |
-| **NotificationHelper** | מחלקה לשליחת התראות כאשר מצב הצלצול משתנה. |
-| **RuleDatabaseHelper** | ניהול שמירת ושליפת חוקים מבסיס נתונים (SQLite). |
-| **Constants.java** | קובץ לכל הקבועים של האפליקציה (מפתחות, מזהים, פורמטים). |
-| **Utils (TimeUtils, LocationUtils)** | פונקציות עזר לעבודה עם תאריכים, שעות, ומיקומים. |
-
----
-## 📂 מבנה תיקיות בפרויקט
-
-```
+  <h2>📂 מבנה תיקיות בפרויקט</h2>
+  <pre><code>
 /src
 │
 ├── /activities
-│   │
 │   ├── SplashActivity.java
 │   ├── HomeActivity.java
 │   ├── SettingsActivity.java
@@ -64,76 +129,119 @@
 │   └── AddEditRuleActivity.java
 │
 ├── /services
-│   │
 │   ├── TimeSchedulerService.java
 │   └── LocationMonitorService.java
 │
 ├── /database
-│   │
-│   ├── RuleDatabaseHelper.java
-│   └── RuleModel.java
+│   ├── RuleDatabaseHelper.java          ← גרסה 2 עם daysMask INTEGER
+│   └── RuleModel.java                   ← כולל int daysMask במקום String daysOfWeek
 │
 ├── /utils
-│   │
-│   ├── NotificationHelper.java
-│   ├── TimeUtils.java
-│   └── LocationUtils.java
+│   ├── TimeUtils.java                   ← המרות mask ↔ מחרוזות/boolean[]
+│   ├── LocationUtils.java
+│   └── NotificationHelper.java
+│
+├── /views
+│   └── WeekDaysView.java                ← רכיב להצגת/בחירת ימים בשבוע
 │
 └── /constants
-    │
     └── Constants.java
-```
----
+  </code></pre>
+  <hr/>
 
-## 🗂️ בסיס נתונים (Rule Model)
+  <h2>🗂️ בסיס נתונים (Rule Model)</h2>
+  <table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+      <tr>
+        <th>שדה</th>
+        <th>סוג</th>
+        <th>תיאור</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>id</strong></td>
+        <td>INTEGER PRIMARY KEY</td>
+        <td>מזהה חוק ייחודי.</td>
+      </tr>
+      <tr>
+        <td><strong>type</strong></td>
+        <td>TEXT NOT NULL</td>
+        <td>"time" או "location".</td>
+      </tr>
+      <tr>
+        <td><strong>active</strong></td>
+        <td>INTEGER NOT NULL (0/1)</td>
+        <td>האם החוק פעיל כרגע.</td>
+      </tr>
+      <tr>
+        <td><strong>locationName</strong></td>
+        <td>TEXT NULLABLE</td>
+        <td>שם מיקום לחוק מיקום.</td>
+      </tr>
+      <tr>
+        <td><strong>latitude</strong></td>
+        <td>REAL NULLABLE</td>
+        <td>קו רוחב לאזור.</td>
+      </tr>
+      <tr>
+        <td><strong>longitude</strong></td>
+        <td>REAL NULLABLE</td>
+        <td>קו אורך לאזור.</td>
+      </tr>
+      <tr>
+        <td><strong>radius</strong></td>
+        <td>INTEGER NULLABLE</td>
+        <td>רדיוס במטרים להפעלת חוק מיקום.</td>
+      </tr>
+      <tr>
+        <td><strong>timeStart</strong></td>
+        <td>TEXT NULLABLE (“HH:mm”)</td>
+        <td>שעת התחלה לחוק זמן.</td>
+      </tr>
+      <tr>
+        <td><strong>timeEnd</strong></td>
+        <td>TEXT NULLABLE (“HH:mm”)</td>
+        <td>שעת סיום לחוק זמן.</td>
+      </tr>
+      <tr>
+        <td><strong>daysMask</strong></td>
+        <td>INTEGER NOT NULL</td>
+        <td>ביטמסק 7-ביטים: אינדקס 0=ראשון … 6=שבת. מייצג ימים פעילים.</td>
+      </tr>
+    </tbody>
+  </table>
+  <hr/>
 
-| שדה | סוג | תיאור |
-|:---|:---|:---|
-| id | int (Primary Key) | מזהה חוק ייחודי. |
-| type | String | "time" או "location". |
-| active | boolean | האם החוק פעיל כרגע. |
-| locationName | String (nullable) | שם מיקום לחוק מיקום. |
-| latitude | double (nullable) | קו רוחב של מיקום. |
-| longitude | double (nullable) | קו אורך של מיקום. |
-| radius | int (nullable) | רדיוס במטרים להפעלת חוק מיקום. |
-| timeStart | String (nullable) | שעת התחלה של כלל זמן (HH:mm). |
-| timeEnd | String (nullable) | שעת סיום של כלל זמן (HH:mm). |
-| daysOfWeek | String (nullable) | ימים בשבוע שהחוק תקף בהם (למשל: "Mon,Wed,Fri"). |
+  <h2>📜 דרישות טכניות</h2>
+  <ul>
+    <li>פיתוח ב-<strong>Java</strong> בלבד.</li>
+    <li>Android R11 (API 30) – יעד: Pixel 3.</li>
+    <li>שירותים כ-Foreground Service לפי הצורך.</li>
+    <li>שימוש ב-FusedLocationProviderClient למעקב מיקום חסכוני.</li>
+    <li><code>SharedPreferences</code> לניהול הגדרות (הפעלת חוקים, Notifications).</li>
+    <li>טיפול מלא בהרשאות: מיקום רקע, DND access.</li>
+  </ul>
+  <hr/>
 
----
+  <h2>📈 זרימת עבודה</h2>
+  <pre><code>
+App start ➔ SplashActivity ➔ HomeActivity ➔ SettingsActivity ➔ RulesActivity ➔ AddEditRuleActivity
+  </code></pre>
+  <p><strong>ברקע:</strong></p>
+  <ul>
+    <li>TimeSchedulerService ➔ מפעיל חוקים לפי <code>timeStart</code>/<code>timeEnd</code> &amp; <code>daysMask</code>.</li>
+    <li>LocationMonitorService ➔ מפעיל חוקים לפי מיקום.</li>
+    <li>NotificationHelper ➔ שולח התראות על שינוי מצב הצלצול.</li>
+  </ul>
+  <hr/>
 
-## 📜 דרישות טכניות
-
-- פיתוח ב-**Java** בלבד.
-- עבודה מול **Android R11 (API 30)**.
-- יעד ראשי: מכשיר **Pixel 3**.
-- שימוש בשירותים כ-**Foreground Service** אם יש צורך.
-- עבודה עם **FusedLocationProviderClient** לעבודה חסכונית עם מיקום.
-- שימוש ב-`SharedPreferences` לניהול הגדרות משתמש (הפעלת חוקים, קבלת נוטיפיקציות).
-
----
-
-## 📈 זרימת עבודה עיקרית
-App start ➔ SplashActivity ➔ HomeActivity ➔ SettingsActivity ➔ RulesActivity ➔ Add/Edit Rule
-
-ברקע:
-- TimeSchedulerService ➔ מפעיל חוקים לפי זמן.
-- LocationMonitorService ➔ מפעיל חוקים לפי מיקום.
-- NotificationHelper ➔ שולח התראות על שינויי מצב.
-
-
----
-
-## 🔥 דגשים חשובים
-
-- לא להפעיל שירותים מיותרים — חיסכון בחיי סוללה חובה.
-- טיפול בכל תסריטי הרשאות (במיוחד למיקום ברקע).
-- הפרדה מלאה בין קוד אפליקציה (UI) לקוד לוגי (Services, Utils).
-- כתיבת קוד קריא ומתועד.
-- ניהול קבועים בצורה מרוכזת דרך `Constants.java`.
-
----
-
+  <h2>🔥 דגשים חשובים</h2>
+  <ul>
+    <li><strong>חיסכון בסוללה</strong>: המנע משירותים מיותרים, עקוב אחרי lifecycle.</li>
+    <li><strong>קוד מודולרי</strong>: הפרדה מלאה בין UI ל-Services/Utils/Views.</li>
+    <li><strong>Reusability</strong>: השתמש ב-WeekDaysView במצבי read-only ו-selectable.</li>
+    <li><strong>ניהול קבועים</strong>: Constants.java לריכוז כל המפתחות והפורמטים.</li>
+    <li><strong>תיעוד</strong>: כתוב JavaDoc ו-comments היכן שצריך.</li>
+  </ul>
 </div>
-
-
